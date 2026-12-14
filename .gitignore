@@ -1,0 +1,8 @@
+*.exe
+*.dll
+*.dll.txt
+config.json
+logg/
+tmp/
+*.log
+*.csv

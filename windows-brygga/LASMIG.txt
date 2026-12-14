@@ -1,0 +1,58 @@
+﻿VAKA-BRYGGA – kopplar WordPress till Axema Vaka (Python behövs inte)
+====================================================================
+
+Bryggan körs i bakgrunden på datorn som har Vaka-klienten. Den hämtar
+uppdrag från WordPress (Vaka-brygga i adminmenyn), lägger till, uppdaterar
+eller tar bort personer i Vaka, kontrollerar resultatet och rapporterar
+tillbaka. Om Vaka har loggat ut startar bryggan om Vaka och loggar in igen.
+
+FÖRE INSTALLATION
+1. I WordPress: Vaka-brygga > Anläggningar > Ny anläggning.
+   Skriv upp Anläggning-ID och Nyckel (nyckeln visas bara en gång).
+2. På datorn: Java Access Bridge ska vara påslaget (jabswitch -enable),
+   och Vaka ska gå att starta från genvägen på skrivbordet.
+3. Ta en säkerhetskopia av Vaka (Vaka varnar för att den senaste är gammal).
+
+INSTALLERA (på datorn med Vaka)
+1. Packa upp alla filer i en mapp.
+2. Dubbelklicka på INSTALLERA.bat – som den vanliga användaren, INTE som administratör.
+3. Fyll i WordPress-adress, anläggning-ID, nyckel, användarnamn och lösenord för Vaka.
+   Lösenord och nyckel sparas krypterade (Windows DPAPI) och kan bara läsas
+   av samma användare på samma dator.
+4. Svara J för att testa:
+     2 = kontrollera att bryggan kan starta och logga in i Vaka
+     3 = lägg till testpersonen TEST BRYGGA (utan behörighetsgrupp,
+         kan inte öppna några dörrar)
+     4 = lägg till samma person igen (testar uppdatering/Ersätt)
+     5 = ta bort TEST BRYGGA
+   Q avslutar testet och startar bryggan i bakgrunden.
+
+Bryggan installeras i  %LOCALAPPDATA%\VakaBrygga  och startar automatiskt
+när användaren loggar in i Windows.
+
+ANVÄNDA
+- WordPress > Vaka-brygga > Personer: lägg till kund (PIN slumpas om fältet
+  lämnas tomt), fyll i tagg vid utlämning, ta bort när bokningen är slut.
+- Status för varje ändring syns i listan och under "Kö och logg".
+- Bokningssystemet kan anropa samma funktioner (se includes/api.php i tillägget).
+
+DATORN
+- Ska vara på, inloggad och nätansluten. Stäng av viloläge när laddaren sitter i.
+- Använd helst inte Vaka-fönstret samtidigt som bryggan arbetar.
+- Skärmen får gärna vara låst – men logga inte ut från Windows.
+
+STOPPA OCH STARTA
+- Dubbelklicka på "Stoppa Vaka-brygga" på skrivbordet för att stoppa bryggan.
+  Den är stoppad tills du dubbelklickar på "Starta Vaka-brygga" eller startar om datorn.
+- Ändringar från WordPress väntar i kön så länge bryggan är stoppad.
+- Samma filer finns i %LOCALAPPDATA%\VakaBrygga (STOPPA.bat och STARTA.bat).
+
+FELSÖKNING
+- Logg:        %LOCALAPPDATA%\VakaBrygga\logg\brygga_DATUM.log
+- Vid fel sparas en skärmbild i samma mapp.
+- TEST.bat i bryggans mapp öppnar testmenyn (bakgrundsbryggan pausas under tiden).
+- Om WordPress visar "Bryggan är offline": kontrollera att datorn är igång och
+  att användaren är inloggad.
+
+AVINSTALLERA
+- AVINSTALLERA.bat tar bort bryggan. Vaka och personerna i Vaka påverkas inte.
