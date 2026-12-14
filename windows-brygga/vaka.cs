@@ -73,6 +73,7 @@ public static class Jab {
     [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
     [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
     [DllImport("user32.dll")] public static extern bool BringWindowToTop(IntPtr h);
+    [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr h, IntPtr efter, int x, int y, int b, int hh, uint f);
     [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int cmd);
     [DllImport("user32.dll")] public static extern bool IsIconic(IntPtr h);
     [DllImport("user32.dll")] public static extern bool AttachThreadInput(uint a, uint b, bool f);
@@ -107,21 +108,39 @@ public static class Jab {
     public static bool RiktigtKlick(IntPtr h, int x, int y, int antal) {
         FysiskaPixlar();
         POINT p = new POINT(); p.X = x; p.Y = y;
-        IntPtr under = GetAncestor(WindowFromPoint(p), 2);
-        if (under != h) {
-            StringBuilder t = new StringBuilder(200); GetWindowText(under, t, 200);
-            if (Vaka.Logg != null) Vaka.Logg("  punkt " + x + "," + y + " täcks av '" + t + "' (förgrund: " + (GetForegroundWindow() == h ? "Vaka" : "annat") + ")");
-            return false;
+        // Windows låter inte alltid en bakgrundsprocess ta förgrunden (t.ex. när någon arbetar i ett annat
+        // program). Då läggs Vaka tillfälligt "alltid överst" under klicket. Ligger ändå något i vägen
+        // (ett annat alltid-överst-fönster) väntar vi en stund i stället för att ge upp direkt.
+        bool overst = false;
+        try {
+            Stopwatch sw = Stopwatch.StartNew();
+            while (true) {
+                IntPtr under = GetAncestor(WindowFromPoint(p), 2);
+                if (under == h) break;
+                if (!overst) {
+                    SetWindowPos(h, new IntPtr(-1), 0, 0, 0, 0, 0x0001 | 0x0002 | 0x0040);   // HWND_TOPMOST, NOSIZE|NOMOVE|SHOWWINDOW
+                    overst = true; Pumpa(250); continue;
+                }
+                if (sw.ElapsedMilliseconds > 60000) {
+                    StringBuilder t = new StringBuilder(200); GetWindowText(under, t, 200);
+                    if (Vaka.Logg != null) Vaka.Logg("  punkt " + x + "," + y + " täcks av '" + t + "' (förgrund: " + (GetForegroundWindow() == h ? "Vaka" : "annat") + ")");
+                    return false;
+                }
+                Pumpa(1000);
+                SetWindowPos(h, new IntPtr(-1), 0, 0, 0, 0, 0x0001 | 0x0002 | 0x0040);
+            }
+            POINT forr; GetCursorPos(out forr);
+            SetCursorPos(x, y); Pumpa(60);
+            for (int i = 0; i < antal; i++) {
+                mouse_event(0x0002, 0, 0, 0, IntPtr.Zero); Thread.Sleep(60);
+                mouse_event(0x0004, 0, 0, 0, IntPtr.Zero); Thread.Sleep(90);
+            }
+            Pumpa(150);
+            SetCursorPos(forr.X, forr.Y);
+            return true;
+        } finally {
+            if (overst) SetWindowPos(h, new IntPtr(-2), 0, 0, 0, 0, 0x0001 | 0x0002 | 0x0010);  // HWND_NOTOPMOST, NOACTIVATE
         }
-        POINT forr; GetCursorPos(out forr);
-        SetCursorPos(x, y); Pumpa(60);
-        for (int i = 0; i < antal; i++) {
-            mouse_event(0x0002, 0, 0, 0, IntPtr.Zero); Thread.Sleep(60);
-            mouse_event(0x0004, 0, 0, 0, IntPtr.Zero); Thread.Sleep(90);
-        }
-        Pumpa(150);
-        SetCursorPos(forr.X, forr.Y);
-        return true;
     }
 
     static bool startad = false;

@@ -6,7 +6,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$Version = '0.2.8'
+$Version = '0.2.9'
 $Mapp = Split-Path -Parent $MyInvocation.MyCommand.Path
 $ConfigFil = Join-Path $Mapp 'config.json'
 $LoggMapp = Join-Path $Mapp 'logg'
