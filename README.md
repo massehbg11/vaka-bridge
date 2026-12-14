@@ -43,8 +43,13 @@ automatisk utloggning.
 
 - `STOPPA.bat`, `STARTA.bat`, `OMSTART.bat`: stoppa och starta bryggan
 - `TEST.bat`: testmeny
+- `AUTOINLOGGNING.bat`: förbereder automatisk Windows-inloggning (krävs för att bryggan ska starta efter omstart)
 - `DIAG.bat`: listar bryggprocesser och Vaka-fönster till `logg\diag.txt`
 - Loggar: `%LOCALAPPDATA%\VakaBrygga\logg`
 
 Krav: Java Access Bridge påslaget (`jabswitch -enable`) och 64-bitars `WindowsAccessBridge-64.dll`.
 Medan bryggan arbetar tar den musen och lägger Vaka överst i några sekunder per steg, så datorn bör stå orörd.
+
+Bryggan startar när användaren loggar in. För att den ska starta av sig själv efter en omstart måste Windows logga in
+automatiskt: kör `AUTOINLOGGNING.bat`, bocka ur kravet på lösenord i rutan som öppnas och skriv in Windows-lösenordet.
+Stäng också av skärmlås och viloläge.
